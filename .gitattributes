@@ -1,0 +1,11 @@
+/reference export-ignore
+/docs/README_RECOVERY.md export-ignore
+/docs/RESUME.md export-ignore
+/docs/instruments_gap_analysis.md export-ignore
+/qa-reports/demo export-ignore
+/qa-reports/full export-ignore
+/qa-reports/independent_checks.json export-ignore
+/qa-reports/independent_test_report.md export-ignore
+/scripts/setup_pg16.ps1 export-ignore
+qa-reports/beta/*.json text eol=lf
+qa-reports/full-beta/*.json text eol=lf

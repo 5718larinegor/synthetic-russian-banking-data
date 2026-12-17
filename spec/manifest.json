@@ -1,0 +1,35 @@
+{
+  "status": "spec manifest (recomputed over reconstructed v2.1.2-final files)",
+  "spec_version": "2.1.2",
+  "files": [
+    "01_tz.md",
+    "02_architecture.md",
+    "03_logical_data_model.md",
+    "04_data_dictionary.md",
+    "05_accounting_model.md",
+    "06_payment_lifecycle.md",
+    "07_generator_spec.md",
+    "08_invariants.md",
+    "09_volumes.md",
+    "10_bank_api_compatibility.md",
+    "11_agent_work_breakdown.md",
+    "12_open_questions.md",
+    "13_changes_and_freeze.md"
+  ],
+  "count": 13,
+  "sha256": {
+    "spec/01_tz.md": "82d1f12689c90f667653a287a53ffe6e22766704a41472ce84989cd5283ce4df",
+    "spec/02_architecture.md": "4442aca949b4d1ad19edfb5e0be852ef2da773aeada490d63b61a1197fd2dd0c",
+    "spec/03_logical_data_model.md": "f0a72d2ffaddbc95cc76ab50f19a75efa4a65c6b400228244256a27bef6294b1",
+    "spec/04_data_dictionary.md": "0043dee36103c3ed542daf062f610339856bf4f93fd29753f7f277f967299ca1",
+    "spec/05_accounting_model.md": "88720cf5af389b98ac6df565919d461a0f63b17718e72bd2b73ba55311457eaf",
+    "spec/06_payment_lifecycle.md": "0c59e5c245a8fcf9f9b995fe82424d5faacc918a59dacd67504acb34a2024b0f",
+    "spec/07_generator_spec.md": "3ca8d8c0edb4af4dbd8329f233eba15a72a5c7dc187b2971e3f3a20d6c1cb5af",
+    "spec/08_invariants.md": "4d948a81495e3722823237555bb3ae8f45a69c4de28a7601f2c02ee75a59d524",
+    "spec/09_volumes.md": "465c33ab7bceffcef39466d7abcafba3fbf2af8dee055c0e1fbe6d25b5cdadb3",
+    "spec/10_bank_api_compatibility.md": "eda6fa15c41a7ba87e596ec6b891cee61adaf00953c1716c99764be19b3b9abf",
+    "spec/11_agent_work_breakdown.md": "b4f23c15d062477c441707806fcddff5a63bd6db3c3544e0ef75eeef0ab1df4d",
+    "spec/12_open_questions.md": "9068fe57fc936e5247856966b07d33354e9dbf9a9e8897b5758020caaf7bfe65",
+    "spec/13_changes_and_freeze.md": "ac49b2df72b535b7a360521d27257035a09357b4d82a81763074c2165e53ac2b"
+  }
+}

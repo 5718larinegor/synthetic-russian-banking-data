@@ -1,0 +1,193 @@
+{
+  "params_version": "2.1.2",
+  "title": "Synthetic Russian Banking Data - canonical generation parameters",
+  "status": "engineering baseline transcribing spec/07_generator_spec.md and spec/09_volumes.md; NOT market statistics",
+  "rng": {
+    "algorithm": "PCG64 (NumPy, pinned version)",
+    "default_seed": 42,
+    "note": "deterministic seed stream from master_seed + version + entity + chunk_day (+ profile/object key); no system now(), no Python hash(), no locale, no thread-order dependence"
+  },
+  "model_time_zone": "Europe/Moscow",
+  "period": {
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "days": 731,
+    "note": "dates inclusive; technical assumption"
+  },
+  "bank": {
+    "own_bank_id": 1,
+    "external_banks": 120,
+    "total_banks": 121,
+    "currencies": ["643", "840", "978"],
+    "main_currency": "643"
+  },
+  "scale_presets": {
+    "mixed": {"clients": 200000, "label": "full"},
+    "demo": {"clients": 5000, "label": "5k demo"},
+    "50k": {"clients": 50000, "label": "50k"},
+    "500k+": {"clients": 500000, "label": "500k+"},
+    "note": "demo/50k/500k+ are additional profiles, not a replacement for the full base"
+  },
+  "client_composition": {
+    "client_type_share": {"FL": 0.92, "IP": 0.05, "UL": 0.03},
+    "full_counts": {"FL": 184000, "IP": 10000, "UL": 6000},
+    "accounts_full": {"FL": 432900, "IP": 14000, "UL": 8100, "total": 455000},
+    "accounts_avg_per_client": {"FL": 2.35, "IP": 1.4, "UL": 1.35},
+    "every_client_min_accounts": 1
+  },
+  "occupation_category_share": {
+    "FL": {
+      "WAGE_EMPLOYEE": 0.50,
+      "PENSIONER": 0.18,
+      "SELF_EMPLOYED": 0.10,
+      "STUDENT": 0.10,
+      "INTENSIVE_P2P": 0.06,
+      "GIFT_COLLECTION": 0.02,
+      "LARGE_RARE_EVENT": 0.04
+    },
+    "IP": {"IP_TRADE": 0.55, "IP_SERVICES": 0.45},
+    "UL": {
+      "UL_TRADE": 0.35,
+      "UL_SERVICES": 0.30,
+      "UL_PRODUCTION": 0.20,
+      "UL_PAYROLL": 0.10,
+      "MANY_COUNTERPARTIES_ORG": 0.05
+    }
+  },
+  "reference_volumes": {
+    "banks": 121,
+    "currencies": 3,
+    "chart_of_accounts": 10,
+    "calendar": 731,
+    "instruments": 1090000,
+    "account_instruments": 1600000,
+    "external_counterparties": 600000,
+    "seed_balances": 455000,
+    "requisite_registry": 1090000,
+    "merchant_instruments": 25000,
+    "note": "25k merchant instruments are inside instruments, not 25k new clients"
+  },
+  "payment_totals": {
+    "P": 11200000,
+    "note": "exactly 11,200,000 payment rows including unexecuted and refund orders"
+  },
+  "payment_trajectories": {
+    "S_ever_posted": 11183200,
+    "new_declined": 5600,
+    "suspended_final": 3360,
+    "suspended_declined": 7840,
+    "suspended_then_posted": 11200,
+    "refund_orders_F": 22366,
+    "primary_executed_Q": 11160834,
+    "reversal_R": 33482,
+    "refund_chains_two": 2236,
+    "refund_single": 17894,
+    "unique_refund_originals": 20130,
+    "events_total": 22469288,
+    "note": "creation NEW is not an event row; R and F selected from eligible direct pool, no overlap with refund originals"
+  },
+  "primary_payment_type_quotas": {
+    "A_acquiring_in": 2232166,
+    "X_conversion": 55804,
+    "D_direct_pool": 8872864,
+    "acquiring_batches_B": 446434,
+    "acquiring_group_size": 5,
+    "acquiring_share_of_Q": 0.20,
+    "fx_share_of_Q": 0.005,
+    "note": "A = floor(Q*0.20), X = floor(Q*0.005), D = Q - A - X, B = ceil(A/5)"
+  },
+  "direct_pool_D_quotas": {
+    "OWN_single_currency": 1597115,
+    "INTRABANK_incl_salary": 1508386,
+    "OUT_p2p_rekvizity": 1774572,
+    "OUT_POS_external_merchant": 1330929,
+    "OUT_budget": 443643,
+    "CASH_OUT": 354914,
+    "SWIFT_OUT": 88728,
+    "IN_p2p_rekvizity": 1419658,
+    "CASH_IN_rest": 354919,
+    "INT_D": 3105501,
+    "OUT_D": 3992786,
+    "IN_D": 1774577
+  },
+  "commissions": {
+    "eligible_pool_E": 7044675,
+    "fold_share": 0.35,
+    "fold_count": 2465636,
+    "standalone_share": 0.10,
+    "standalone_count": 704467,
+    "acquiring_fee_rate": 0.02,
+    "note": "E = INT + OUT - R - 20130; fold and standalone are disjoint subsets; acquiring fee is separate and NOT counted again"
+  },
+  "technical_docs": {
+    "T_total": 1200000,
+    "gl_only_share": 0.06,
+    "gl_only_count": 72000
+  },
+  "derived_counts": {
+    "docs_total": 13623387,
+    "postings_total": 30158844,
+    "junction_total": 16697121,
+    "client_postings_baseline": 14424722,
+    "formula_docs": "Q+X+standalone+B+R+F+T",
+    "formula_postings": "2(Q+X)+fold+2*standalone+3*B+2*R+2*F+2*T",
+    "formula_junction": "Q+X+fold+standalone+A+R+2*F"
+  },
+  "sessions": {
+    "total": 8500000,
+    "linked_share_of_eligible": 0.70,
+    "note": "one session per selected user-channel payment by default; remaining sessions login-only; technical channels and incoming external without user session excluded"
+  },
+  "statements": {
+    "statement_runs": 500,
+    "statement_rows_plan_estimate": 50000,
+    "max_period_months": 12,
+    "note": "500 deterministic requests; rows follow actual postings; plan estimate is not a hard volume"
+  },
+  "timing": {
+    "salary_days": [5, 20],
+    "pension_day": 3,
+    "shift_rule": "previous working day if holiday/weekend",
+    "tax_rhythm": "model quarterly",
+    "acquiring_settlement_lag": "T+1 working day",
+    "swift_lag_working_days": [1, 2],
+    "rekvizity_lag_working_days": [0, 3],
+    "p2p_sbp_allowed_weekends": true
+  },
+  "currencies_fx": {
+    "main": "643",
+    "allowed": ["840", "978"],
+    "example_fx_rate": 90.0,
+    "receiver_amount_rule": "round(amount * fx_rate, 2)"
+  },
+  "economic_profiles": {
+    "note": "synthetic assumptions, not market statistics; amounts in RUB",
+    "typical": {
+      "WAGE_EMPLOYEE": {"salary_range": [20000, 180000], "spend_range": [200, 15000]},
+      "PENSIONER": {"pension_range": [300, 30000]},
+      "SELF_EMPLOYED": {"range": [500, 100000]},
+      "STUDENT": {"range": [100, 15000]},
+      "INTENSIVE_P2P": {"range": [100, 50000]},
+      "GIFT_COLLECTION": {"range": [500, 2000]},
+      "LARGE_RARE_EVENT": {"range": [100000, 2000000]},
+      "IP_TRADE": {"range": [1000, 250000]},
+      "IP_SERVICES": {"range": [1000, 200000]},
+      "UL_TRADE": {"range": [5000, 2000000]},
+      "UL_SERVICES": {"range": [5000, 1000000]},
+      "UL_PRODUCTION": {"range": [10000, 5000000]},
+      "UL_PAYROLL": {"per_employee_range": [20000, 200000]},
+      "MANY_COUNTERPARTIES_ORG": {"range": [1000, 2000000]}
+    },
+    "inactive_accounts_share_target": [0.30, 0.40],
+    "seasonality": ["december", "july"],
+    "doc_no_gaps_share": [0.03, 0.08]
+  },
+  "storage_estimate": {
+    "note": "spec 09 estimate, NOT a measurement; MiB=2^20, GiB=2^30",
+    "heap_indexes_gib": 53.44,
+    "total_rows": 123190737,
+    "reserve_factor": [2, 3],
+    "throughput_arithmetic_only": "34.2 min at 60k rows/s (not wall-clock)",
+    "statement": "real storage/throughput/WAL/export measured on demo and full run"
+  }
+}

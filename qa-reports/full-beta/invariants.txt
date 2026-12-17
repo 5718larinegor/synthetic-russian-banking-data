@@ -1,0 +1,20 @@
+=== Invariant check (spec/08) ===
+  PASS INV-KEYS orphans (accounts): 0
+  PASS INV-KEYS clients w/o accounts: 0
+  PASS INV-MATRIX OUT parties: 0
+  PASS INV-MATRIX IN parties: 0
+  PASS INV-MATRIX INT parties: 0
+  PASS INV-MATRIX self-transfer: 0
+  PASS INV-LCE seq gaps: 0
+  PASS INV-LCE chain broken: 0
+  PASS INV-LCE status=last to: 0
+  PASS INV-DEBEQ debit=credit: 0
+  PASS INV-DOC-LEVEL <2 postings: 0
+  PASS INV-DOC-LEVEL currency mismatch: 0
+  PASS INV-2b account GL mismatch: 0
+  PASS INV-2b account currency mismatch: 0
+  PASS INV-1 opening+credits-debits=closing: 0
+  PASS INV-1c daily keys = distinct days: 0
+  PASS INV-1d min_day >= -overdraft_limit: 0
+  PASS INV-REFUND refund status POSTED: 0
+=== 18/18 PASS ===

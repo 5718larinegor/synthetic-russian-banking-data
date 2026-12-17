@@ -1,0 +1,494 @@
+{
+  "manifest_version": "1.0",
+  "spec_version": "2.1.2",
+  "title": "Synthetic Russian Banking Data - schema manifest",
+  "status": "machine-readable transcription of spec/04_data_dictionary.md; single source of truth for names/types/keys/domains",
+  "dbms": "PostgreSQL 16",
+  "conventions": {
+    "ID": "bigint, positive (check > 0), deterministic synthetic identifier",
+    "M": "numeric(18,2), check > 0 (money amount, rounded to kopecks)",
+    "U": "numeric(18,2), check >= 0 (turnover)",
+    "B": "numeric(18,2), signed (balance; no sign constraint)",
+    "H": "char(64), lowercase hex SHA-256 digest of UTF-8 value",
+    "currency_code": "char(3), FK currencies (643/840/978)",
+    "gl_account_code": "char(5), FK chart_of_accounts.gl_account_code",
+    "date": "date",
+    "timestamp": "timestamp without time zone, modeled Europe/Moscow",
+    "text_len": "varchar(n) or text per spec",
+    "inet": "PostgreSQL inet type"
+  },
+  "enums": {
+    "client_type": ["FL", "IP", "UL"],
+    "occupation_category": ["WAGE_EMPLOYEE", "PENSIONER", "SELF_EMPLOYED", "STUDENT", "INTENSIVE_P2P", "GIFT_COLLECTION", "LARGE_RARE_EVENT", "IP_TRADE", "IP_SERVICES", "UL_TRADE", "UL_SERVICES", "UL_PRODUCTION", "UL_PAYROLL", "MANY_COUNTERPARTIES_ORG"],
+    "kyc_level": ["NONE", "SIMPLIFIED", "FULL"],
+    "beneficial_owner_known": ["YES", "NO", "UNKNOWN"],
+    "account_kind": ["CURRENT", "SETTLEMENT", "SAVINGS", "DEPOSIT", "TRANSIT", "SPECIAL"],
+    "account_status": ["ACTIVE", "BLOCKED", "FROZEN", "CLOSED"],
+    "instrument_kind": ["CARD", "PHONE", "ACCOUNT_NUMBER", "MERCHANT_NAME"],
+    "account_instrument_source": ["ONBOARDING", "PHONE_CHANGE", "CARD_REISSUE", "LINK"],
+    "gl_type": ["CLIENT_FUNDS", "NOSTRO", "CASH", "INCOME", "EXPENSE", "ACCRUAL", "CLEARING"],
+    "currency_rule": ["ANY", "RUB_ONLY"],
+    "payment_direction": ["OUT", "IN", "INT"],
+    "tx_type": ["P2P", "POS", "CASH_OUT", "CASH_IN", "PAYMENT", "BUDGET", "FOREIGN"],
+    "transfer_method": ["SBP", "CARD_TO_CARD", "INTERNAL", "REKVIZITY", "ACQUIRING", "CASH", "SWIFT"],
+    "channel": ["SBP_APP", "APP_MOBILE", "WEB", "BRANCH", "ATM", "POS_TERMINAL", "ACQUIRING_DAY", "RECONCILIATION", "API"],
+    "payment_scenario": ["OWN_ACCOUNT_TRANSFER", "INTRABANK_TRANSFER", "INTERBANK_TRANSFER"],
+    "purpose_category": ["P2P_PERSONAL", "OWN_TRANSFER", "SALARY", "ADVANCE", "PENSION", "GOODS", "SERVICES", "UTILITIES", "SUBSCRIPTION", "RENT", "TAX_FZL", "TAX_BUSINESS", "FINE", "CHARITY_DONATION", "CASH", "ACQUIRING", "FX", "REFUND", "FEE", "INTEREST", "OTHER"],
+    "payment_status": ["NEW", "ACCEPTED", "SUSPENDED", "DECLINED", "POSTED", "REVERSED", "PARTIALLY_REFUNDED", "REFUNDED"],
+    "lifecycle_actor": ["CLIENT_APP", "BRANCH", "BANK_AUTO", "RECONCILIATION"],
+    "doc_kind": ["PAYMENT_ORDER", "MEMORIAL_ORDER", "COLLECTION_ORDER", "PAYMENT_DEMAND", "ACQUIRING_BATCH", "REVERSAL_DOCUMENT", "REFUND_DOCUMENT", "TECHNICAL_DOCUMENT"],
+    "doc_status": ["POSTED", "REVERSED", "TECH"],
+    "doc_role": ["PAYMENT_AMOUNT", "FEE", "ACQUIRING_SETTLEMENT", "REVERSAL_PAIR", "REFUND_SOURCE"],
+    "dc": ["DEBIT", "CREDIT"],
+    "posting_kind": ["PAYMENT_AMOUNT", "FEE", "ACQUIRING_SETTLEMENT", "ACQUIRING_FEE", "INTEREST", "BANK_FEE", "TAX_WITHHOLDING", "REVERSAL_PAIR", "REVERSAL_FEE", "OTHER_TECH"],
+    "opening_balance_source": ["SEED"],
+    "statement_requested_by": ["CLIENT_APP", "COMPLIANCE", "API"],
+    "statement_format": ["CSV", "PDF", "1C_EXPORT"],
+    "statement_status": ["READY", "PARTIAL"],
+    "chunk_status": ["PENDING", "RUNNING", "COMMITTED", "FAILED"]
+  },
+  "schemas": ["srb", "srb_export", "srb_meta", "srb_anno"],
+  "tables": [
+    {
+      "schema": "srb",
+      "name": "banks",
+      "comment": "1 own bank (bank_id=1) + 120 external banks; bic is attribute not FK",
+      "columns": [
+        {"name": "bank_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "bank_id > 0"},
+        {"name": "name", "type": "text", "nullable": false},
+        {"name": "bic", "type": "char(9)", "nullable": true, "comment": "mask 04+7; publication restricted by INV-BIC"},
+        {"name": "correspondent_account", "type": "char(20)", "nullable": true},
+        {"name": "country", "type": "char(2)", "nullable": false}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "currencies",
+      "comment": "643 RUB / 840 USD / 978 EUR",
+      "columns": [
+        {"name": "currency_code", "type": "char(3)", "nullable": false, "pk": true, "check": "currency_code IN ('643','840','978')"},
+        {"name": "name", "type": "varchar(32)", "nullable": false},
+        {"name": "symbol", "type": "varchar(8)", "nullable": false},
+        {"name": "decimals", "type": "smallint", "nullable": false, "default": "2", "check": "decimals = 2"}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "calendar",
+      "comment": "working-day calendar over the modeled period",
+      "columns": [
+        {"name": "date", "type": "date", "nullable": false, "pk": true},
+        {"name": "is_working", "type": "boolean", "nullable": false},
+        {"name": "day_of_week", "type": "smallint", "nullable": false, "check": "day_of_week BETWEEN 1 AND 7"},
+        {"name": "holiday_name", "type": "varchar(80)", "nullable": true}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "chart_of_accounts",
+      "comment": "minimal model chart, 10 codes; not a normative plan of accounts",
+      "columns": [
+        {"name": "gl_account_code", "type": "char(5)", "nullable": false, "pk": true},
+        {"name": "name", "type": "text", "nullable": false},
+        {"name": "gl_type", "type": "enum gl_type", "nullable": false},
+        {"name": "currency_rule", "type": "enum currency_rule", "nullable": false}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "clients",
+      "comment": "1 client -> N accounts",
+      "columns": [
+        {"name": "client_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "client_id > 0"},
+        {"name": "client_type", "type": "enum client_type", "nullable": false},
+        {"name": "full_name", "type": "varchar(160)", "nullable": false},
+        {"name": "inn", "type": "varchar(12)", "nullable": true, "comment": "10 UL, 12 FL/IP; unique when present (partial unique index)"},
+        {"name": "kpp", "type": "char(9)", "nullable": true, "comment": "UL only in base model"},
+        {"name": "okved", "type": "varchar(12)", "nullable": true, "comment": "IP/UL"},
+        {"name": "occupation_category", "type": "enum occupation_category", "nullable": false},
+        {"name": "birth_or_reg_date", "type": "date", "nullable": false},
+        {"name": "country", "type": "char(2)", "nullable": false},
+        {"name": "residence", "type": "boolean", "nullable": false},
+        {"name": "relationship_started_at", "type": "date", "nullable": false},
+        {"name": "kyc_level", "type": "enum kyc_level", "nullable": false},
+        {"name": "kyc_updated_at", "type": "date", "nullable": true},
+        {"name": "beneficial_owner_known", "type": "enum beneficial_owner_known", "nullable": false},
+        {"name": "pep", "type": "boolean", "nullable": true},
+        {"name": "sanctions_match", "type": "boolean", "nullable": true},
+        {"name": "sanctions_match_date", "type": "date", "nullable": true, "comment": "only when sanctions_match true"}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "accounts",
+      "comment": "account_kind -> model GL mapping: CURRENT/SAVINGS FL/IP 40817, SETTLEMENT UL/IP 40702, SPECIAL nonresident 40820, DEPOSIT 42301, TRANSIT 40911",
+      "columns": [
+        {"name": "account_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "account_id > 0"},
+        {"name": "client_id", "type": "bigint", "nullable": false, "fk": {"table": "clients", "column": "client_id"}},
+        {"name": "bank_id", "type": "bigint", "nullable": false, "fk": {"table": "banks", "column": "bank_id"}, "check": "bank_id = 1"},
+        {"name": "account_number", "type": "char(20)", "nullable": false, "unique": true, "comment": "20 digits; format follows GL prefix"},
+        {"name": "account_kind", "type": "enum account_kind", "nullable": false},
+        {"name": "gl_account_id", "type": "char(5)", "nullable": false, "fk": {"table": "chart_of_accounts", "column": "gl_account_code"}},
+        {"name": "currency_code", "type": "char(3)", "nullable": false, "fk": {"table": "currencies", "column": "currency_code"}},
+        {"name": "open_date", "type": "date", "nullable": false},
+        {"name": "close_date", "type": "date", "nullable": true, "check": "close_date IS NULL OR close_date >= open_date"},
+        {"name": "status", "type": "enum account_status", "nullable": false},
+        {"name": "status_reason", "type": "varchar(160)", "nullable": true},
+        {"name": "status_date", "type": "date", "nullable": false},
+        {"name": "overdraft_allowed", "type": "boolean", "nullable": false, "default": "false"},
+        {"name": "overdraft_limit", "type": "numeric(18,2)", "domain": "U", "nullable": false, "default": "0", "check": "overdraft_limit >= 0"},
+        {"name": "daily_turnover_limit", "type": "numeric(18,2)", "domain": "U", "nullable": true, "check": "daily_turnover_limit IS NULL OR daily_turnover_limit >= 0"}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "instruments",
+      "comment": "registry of requisites; no account_id; identity by (kind, normalized_value), hash not unique",
+      "columns": [
+        {"name": "instrument_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "instrument_id > 0"},
+        {"name": "kind", "type": "enum instrument_kind", "nullable": false},
+        {"name": "normalized_value", "type": "varchar(32)", "nullable": false},
+        {"name": "hash_value", "type": "char(64)", "domain": "H", "nullable": false}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["kind", "normalized_value"]},
+        {"type": "index", "columns": ["hash_value"], "unique": false}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "account_instruments",
+      "comment": "M:N account<->instrument with validity history; [valid_from, valid_to), current iff valid_to NULL",
+      "columns": [
+        {"name": "account_instrument_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "account_instrument_id > 0"},
+        {"name": "account_id", "type": "bigint", "nullable": false, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "instrument_id", "type": "bigint", "nullable": false, "fk": {"table": "instruments", "column": "instrument_id"}},
+        {"name": "valid_from", "type": "timestamp", "nullable": false},
+        {"name": "valid_to", "type": "timestamp", "nullable": true, "check": "valid_to IS NULL OR valid_to > valid_from"},
+        {"name": "event_seq", "type": "integer", "nullable": false, "check": "event_seq >= 1"},
+        {"name": "is_current", "type": "boolean", "nullable": false},
+        {"name": "source", "type": "enum account_instrument_source", "nullable": false}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["account_id", "instrument_id", "valid_from"]},
+        {"type": "index", "columns": ["instrument_id", "valid_from"]},
+        {"type": "index", "columns": ["account_id", "valid_from"]}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "external_counterparties",
+      "comment": "external and technical counterparties; nullable bank_id/instrument_id",
+      "columns": [
+        {"name": "ec_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "ec_id > 0"},
+        {"name": "instrument_id", "type": "bigint", "nullable": true, "fk": {"table": "instruments", "column": "instrument_id"}},
+        {"name": "inn", "type": "varchar(12)", "nullable": true},
+        {"name": "kpp", "type": "char(9)", "nullable": true},
+        {"name": "bank_bic", "type": "char(9)", "nullable": true},
+        {"name": "bank_account", "type": "char(20)", "nullable": true},
+        {"name": "bank_id", "type": "bigint", "nullable": true, "fk": {"table": "banks", "column": "bank_id"}},
+        {"name": "country", "type": "char(2)", "nullable": false},
+        {"name": "first_seen_at", "type": "timestamp", "nullable": true},
+        {"name": "last_seen_at", "type": "timestamp", "nullable": true},
+        {"name": "tx_count", "type": "bigint", "nullable": false, "check": "tx_count >= 0"},
+        {"name": "volume", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "volume >= 0"}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "sessions",
+      "comment": "client sessions, some without payment; public projection keeps only session_id/client_id/login_at",
+      "columns": [
+        {"name": "session_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "session_id > 0"},
+        {"name": "client_id", "type": "bigint", "nullable": false, "fk": {"table": "clients", "column": "client_id"}},
+        {"name": "ip_address", "type": "inet", "nullable": true},
+        {"name": "device_hash", "type": "char(64)", "domain": "H", "nullable": true},
+        {"name": "user_agent", "type": "varchar(200)", "nullable": true},
+        {"name": "login_at", "type": "timestamp", "nullable": false}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "payments",
+      "comment": "payment intention record; exactly one side account or ec at each end; at least one own account; no same-account transfer",
+      "columns": [
+        {"name": "payment_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "payment_id > 0"},
+        {"name": "bank_id", "type": "bigint", "nullable": false, "fk": {"table": "banks", "column": "bank_id"}, "check": "bank_id = 1"},
+        {"name": "idempotency_key", "type": "char(64)", "domain": "H", "nullable": false, "unique": true},
+        {"name": "direction", "type": "enum payment_direction", "nullable": false},
+        {"name": "sender_account_id", "type": "bigint", "nullable": true, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "receiver_account_id", "type": "bigint", "nullable": true, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "sender_ec_id", "type": "bigint", "nullable": true, "fk": {"table": "external_counterparties", "column": "ec_id"}},
+        {"name": "receiver_ec_id", "type": "bigint", "nullable": true, "fk": {"table": "external_counterparties", "column": "ec_id"}},
+        {"name": "receiver_instrument_id", "type": "bigint", "nullable": true, "fk": {"table": "instruments", "column": "instrument_id"}},
+        {"name": "amount", "type": "numeric(18,2)", "domain": "M", "nullable": false, "check": "amount > 0"},
+        {"name": "currency_code", "type": "char(3)", "nullable": false, "fk": {"table": "currencies", "column": "currency_code"}},
+        {"name": "receiver_amount", "type": "numeric(18,2)", "domain": "M", "nullable": true, "check": "receiver_amount IS NULL OR receiver_amount > 0"},
+        {"name": "receiver_currency_code", "type": "char(3)", "nullable": true, "fk": {"table": "currencies", "column": "currency_code"}},
+        {"name": "fx_rate", "type": "numeric(18,8)", "nullable": true, "check": "fx_rate IS NULL OR fx_rate > 0"},
+        {"name": "tx_type", "type": "enum tx_type", "nullable": false},
+        {"name": "transfer_method", "type": "enum transfer_method", "nullable": false},
+        {"name": "channel", "type": "enum channel", "nullable": false},
+        {"name": "payment_scenario", "type": "enum payment_scenario", "nullable": true},
+        {"name": "purpose_category", "type": "enum purpose_category", "nullable": false},
+        {"name": "purpose_text", "type": "varchar(160)", "nullable": false, "check": "char_length(purpose_text) BETWEEN 12 AND 160"},
+        {"name": "nds_flag", "type": "boolean", "nullable": true},
+        {"name": "cash_in_source", "type": "varchar(32)", "nullable": true},
+        {"name": "cash_out_terminal_bic", "type": "char(9)", "nullable": true},
+        {"name": "vo_code", "type": "char(4)", "nullable": true},
+        {"name": "doc_no", "type": "varchar(24)", "nullable": false},
+        {"name": "created_at", "type": "timestamp", "nullable": false},
+        {"name": "posted_at", "type": "timestamp", "nullable": true},
+        {"name": "value_date", "type": "date", "nullable": true},
+        {"name": "batch_id", "type": "bigint", "nullable": true, "comment": "salary registry / acquiring settlement grouping, no FK"},
+        {"name": "related_payment_id", "type": "bigint", "nullable": true, "fk": {"table": "payments", "column": "payment_id"}, "comment": "refunds only"},
+        {"name": "session_id", "type": "bigint", "nullable": true, "fk": {"table": "sessions", "column": "session_id"}},
+        {"name": "status", "type": "enum payment_status", "nullable": false}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["bank_id", "created_at", "doc_no"], "expression": true, "comment": "unique on (bank_id, created_at::date, doc_no) via expression index"},
+        {"type": "index", "columns": ["sender_account_id", "posted_at"]},
+        {"type": "index", "columns": ["receiver_account_id", "posted_at"]},
+        {"type": "index", "columns": ["batch_id"]},
+        {"type": "index", "columns": ["receiver_instrument_id"]}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "payment_lifecycle_events",
+      "comment": "status transitions only; creation (NEW) is not a separate row",
+      "columns": [
+        {"name": "payment_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "payments", "column": "payment_id"}},
+        {"name": "seq", "type": "integer", "nullable": false, "pk": true, "check": "seq >= 1"},
+        {"name": "from_status", "type": "enum payment_status", "nullable": false},
+        {"name": "to_status", "type": "enum payment_status", "nullable": false},
+        {"name": "event_at", "type": "timestamp", "nullable": false},
+        {"name": "actor", "type": "enum lifecycle_actor", "nullable": false},
+        {"name": "reason", "type": "varchar(160)", "nullable": true}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "accounting_docs",
+      "comment": "single-currency accounting document; no payment_id",
+      "columns": [
+        {"name": "doc_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "doc_id > 0"},
+        {"name": "bank_id", "type": "bigint", "nullable": false, "fk": {"table": "banks", "column": "bank_id"}, "check": "bank_id = 1"},
+        {"name": "doc_kind", "type": "enum doc_kind", "nullable": false},
+        {"name": "doc_no", "type": "varchar(24)", "nullable": false},
+        {"name": "doc_date", "type": "date", "nullable": false},
+        {"name": "currency_code", "type": "char(3)", "nullable": false, "fk": {"table": "currencies", "column": "currency_code"}},
+        {"name": "status", "type": "enum doc_status", "nullable": false},
+        {"name": "doc_basis", "type": "text", "nullable": false},
+        {"name": "reversal_of_doc_id", "type": "bigint", "nullable": true, "fk": {"table": "accounting_docs", "column": "doc_id"}, "unique": true, "comment": "unique when present; REVERSAL_DOCUMENT only"},
+        {"name": "batch_id", "type": "bigint", "nullable": true, "comment": "acquiring settlement batch grouping, no FK"},
+        {"name": "created_at", "type": "timestamp", "nullable": false}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["bank_id", "doc_kind", "doc_date", "doc_no"]}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "accounting_doc_payments",
+      "comment": "M:N payment<->doc bridge with role and component amount",
+      "columns": [
+        {"name": "payment_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "payments", "column": "payment_id"}},
+        {"name": "doc_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "accounting_docs", "column": "doc_id"}},
+        {"name": "doc_role", "type": "enum doc_role", "nullable": false, "pk": true},
+        {"name": "amount", "type": "numeric(18,2)", "domain": "M", "nullable": false, "check": "amount > 0"}
+      ],
+      "constraints": [
+        {"type": "index", "columns": ["doc_id"]}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "postings",
+      "comment": "one side of a double-entry posting; NULL account_id means bank side",
+      "columns": [
+        {"name": "posting_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "posting_id > 0"},
+        {"name": "doc_id", "type": "bigint", "nullable": false, "fk": {"table": "accounting_docs", "column": "doc_id"}},
+        {"name": "line_no", "type": "integer", "nullable": false, "check": "line_no >= 1"},
+        {"name": "account_id", "type": "bigint", "nullable": true, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "dc", "type": "enum dc", "nullable": false},
+        {"name": "amount", "type": "numeric(18,2)", "domain": "M", "nullable": false, "check": "amount > 0"},
+        {"name": "currency_code", "type": "char(3)", "nullable": false, "fk": {"table": "currencies", "column": "currency_code"}},
+        {"name": "gl_account_code", "type": "char(5)", "nullable": false, "fk": {"table": "chart_of_accounts", "column": "gl_account_code"}},
+        {"name": "value_date", "type": "date", "nullable": false},
+        {"name": "posted_at", "type": "timestamp", "nullable": false},
+        {"name": "posting_kind", "type": "enum posting_kind", "nullable": false},
+        {"name": "reversal_of_posting_id", "type": "bigint", "nullable": true, "fk": {"table": "postings", "column": "posting_id"}, "unique": true, "comment": "unique when present; full reversal only"},
+        {"name": "linked_doc_id", "type": "bigint", "nullable": true, "fk": {"table": "accounting_docs", "column": "doc_id"}},
+        {"name": "bank_id", "type": "bigint", "nullable": false, "fk": {"table": "banks", "column": "bank_id"}, "check": "bank_id = 1"}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["doc_id", "line_no"]},
+        {"type": "index", "columns": ["account_id", "posted_at", "doc_id", "line_no"]},
+        {"type": "index", "columns": ["reversal_of_posting_id"]}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "account_opening_balances",
+      "comment": "one seed row per account",
+      "columns": [
+        {"name": "account_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "as_of_date", "type": "date", "nullable": false},
+        {"name": "balance", "type": "numeric(18,2)", "domain": "B", "nullable": false},
+        {"name": "source", "type": "enum opening_balance_source", "nullable": false},
+        {"name": "generation_run_id", "type": "bigint", "nullable": false, "fk": {"table": "generation_runs", "column": "run_id"}}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "account_daily_state",
+      "comment": "sparse: only days with movement; closing = opening + credits - debits",
+      "columns": [
+        {"name": "account_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "date", "type": "date", "nullable": false, "pk": true},
+        {"name": "opening", "type": "numeric(18,2)", "domain": "B", "nullable": false},
+        {"name": "credits", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "credits >= 0"},
+        {"name": "debits", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "debits >= 0"},
+        {"name": "closing", "type": "numeric(18,2)", "domain": "B", "nullable": false},
+        {"name": "min_day", "type": "numeric(18,2)", "domain": "B", "nullable": false},
+        {"name": "max_day", "type": "numeric(18,2)", "domain": "B", "nullable": false}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "monthly_statements_summary",
+      "comment": "sparse: only months with movement; month = first day of month",
+      "columns": [
+        {"name": "account_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "month", "type": "date", "nullable": false, "pk": true},
+        {"name": "credits", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "credits >= 0"},
+        {"name": "debits", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "debits >= 0"},
+        {"name": "closing_balance", "type": "numeric(18,2)", "domain": "B", "nullable": false}
+      ]
+    },
+    {
+      "schema": "srb",
+      "name": "requisite_registry",
+      "comment": "derived aggregation over instrument identity; normalized_value not in public projection",
+      "columns": [
+        {"name": "registry_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "registry_id > 0"},
+        {"name": "kind", "type": "enum instrument_kind", "nullable": false},
+        {"name": "normalized_value", "type": "varchar(32)", "nullable": false},
+        {"name": "hash_value", "type": "char(64)", "domain": "H", "nullable": false},
+        {"name": "account_count", "type": "bigint", "nullable": false, "check": "account_count >= 0"},
+        {"name": "distinct_client_count", "type": "bigint", "nullable": false, "check": "distinct_client_count >= 0"},
+        {"name": "first_seen_at", "type": "timestamp", "nullable": true},
+        {"name": "last_seen_at", "type": "timestamp", "nullable": true}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["kind", "normalized_value"]}
+      ]
+    },
+    {
+      "schema": "srb_export",
+      "name": "statement_runs",
+      "comment": "statement request; full selection for one account; period <= 12 calendar months",
+      "columns": [
+        {"name": "request_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "request_id > 0"},
+        {"name": "account_id", "type": "bigint", "nullable": false, "fk": {"table": "accounts", "column": "account_id"}},
+        {"name": "period_start", "type": "date", "nullable": false},
+        {"name": "period_end", "type": "date", "nullable": false},
+        {"name": "requested_by", "type": "enum statement_requested_by", "nullable": false},
+        {"name": "requested_at", "type": "timestamp", "nullable": false},
+        {"name": "generated_at", "type": "timestamp", "nullable": false},
+        {"name": "row_count", "type": "bigint", "nullable": false, "check": "row_count >= 0"},
+        {"name": "checksum", "type": "char(64)", "domain": "H", "nullable": false},
+        {"name": "format", "type": "enum statement_format", "nullable": false},
+        {"name": "status", "type": "enum statement_status", "nullable": false},
+        {"name": "opening_balance", "type": "numeric(18,2)", "domain": "B", "nullable": false},
+        {"name": "closing_balance", "type": "numeric(18,2)", "domain": "B", "nullable": false}
+      ],
+      "constraints": [
+        {"type": "check", "expression": "period_start <= period_end"},
+        {"type": "check", "expression": "period_end < period_start + interval '12 months'"}
+      ]
+    },
+    {
+      "schema": "srb_export",
+      "name": "statement_rows",
+      "comment": "one client posting -> one statement row within a request; exactly one of debit/credit > 0",
+      "columns": [
+        {"name": "request_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "statement_runs", "column": "request_id"}},
+        {"name": "line_no", "type": "integer", "nullable": false, "pk": true, "check": "line_no >= 1"},
+        {"name": "source_posting_id", "type": "bigint", "nullable": false, "fk": {"table": "postings", "column": "posting_id"}},
+        {"name": "posted_at", "type": "timestamp", "nullable": false},
+        {"name": "value_date", "type": "date", "nullable": false},
+        {"name": "doc_no", "type": "varchar(24)", "nullable": false},
+        {"name": "doc_kind", "type": "enum doc_kind", "nullable": false},
+        {"name": "debit", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "debit >= 0"},
+        {"name": "credit", "type": "numeric(18,2)", "domain": "U", "nullable": false, "check": "credit >= 0"},
+        {"name": "balance_after", "type": "numeric(18,2)", "domain": "B", "nullable": false},
+        {"name": "counterparty_instrument_hash", "type": "char(64)", "domain": "H", "nullable": true},
+        {"name": "purpose_text", "type": "varchar(160)", "nullable": true},
+        {"name": "purpose_category", "type": "enum purpose_category", "nullable": true},
+        {"name": "nds_flag", "type": "boolean", "nullable": true}
+      ],
+      "constraints": [
+        {"type": "unique", "columns": ["request_id", "source_posting_id"]},
+        {"type": "check", "expression": "(debit > 0) <> (credit > 0)"},
+        {"type": "check", "expression": "(debit = 0) OR (credit = 0)"}
+      ]
+    },
+    {
+      "schema": "srb_meta",
+      "name": "generation_runs",
+      "comment": "one params/seed -> one run",
+      "columns": [
+        {"name": "run_id", "type": "bigint", "domain": "ID", "nullable": false, "pk": true, "check": "run_id > 0"},
+        {"name": "seed", "type": "bigint", "nullable": false},
+        {"name": "schema_version", "type": "varchar(24)", "nullable": false},
+        {"name": "bank_preset", "type": "varchar(24)", "nullable": false},
+        {"name": "scale_preset", "type": "varchar(24)", "nullable": false},
+        {"name": "generated_at", "type": "timestamp", "nullable": false},
+        {"name": "period_start", "type": "date", "nullable": false},
+        {"name": "period_end", "type": "date", "nullable": false},
+        {"name": "params_json", "type": "jsonb", "nullable": false},
+        {"name": "checksum_input", "type": "char(64)", "domain": "H", "nullable": false},
+        {"name": "checksum_output", "type": "char(64)", "domain": "H", "nullable": true}
+      ]
+    },
+    {
+      "schema": "srb_meta",
+      "name": "generation_run_chunks",
+      "comment": "idempotent per-day chunk state",
+      "columns": [
+        {"name": "run_id", "type": "bigint", "nullable": false, "pk": true, "fk": {"table": "generation_runs", "column": "run_id"}},
+        {"name": "chunk_day", "type": "date", "nullable": false, "pk": true},
+        {"name": "rows_written", "type": "bigint", "nullable": false, "check": "rows_written >= 0"},
+        {"name": "checksum", "type": "char(64)", "domain": "H", "nullable": true},
+        {"name": "status", "type": "enum chunk_status", "nullable": false}
+      ]
+    }
+  ],
+  "annotation_pack": {
+    "note": "Optional srb_anno schema, shipped separately; FK only anno -> core; not part of core install",
+    "tables": [
+      {"name": "behavior_scenarios", "pk": "scenario_id"},
+      {"name": "scenario_participants", "pk": "participant_id"},
+      {"name": "scenario_events", "pk": "event_id"},
+      {"name": "scenario_links", "pk": "link_id"},
+      {"name": "scenario_registry", "pk": ["scenario_id", "instrument_id"]}
+    ]
+  },
+  "chart_of_accounts_seed": {
+    "note": "minimal model chart (10 codes); not normative",
+    "rows": [
+      {"gl_account_code": "40817", "name": "Текущие/сберегательные счета ФЛ/ИП", "gl_type": "CLIENT_FUNDS", "currency_rule": "ANY"},
+      {"gl_account_code": "40702", "name": "Расчётные счета ЮЛ/ИП (модельный)", "gl_type": "CLIENT_FUNDS", "currency_rule": "ANY"},
+      {"gl_account_code": "40820", "name": "Специальные счета нерезидентов", "gl_type": "CLIENT_FUNDS", "currency_rule": "ANY"},
+      {"gl_account_code": "42301", "name": "Депозиты", "gl_type": "CLIENT_FUNDS", "currency_rule": "ANY"},
+      {"gl_account_code": "40911", "name": "Транзитный/расчётный модельный класс", "gl_type": "CLEARING", "currency_rule": "RUB_ONLY"},
+      {"gl_account_code": "30102", "name": "Корреспондентские счета (ностро)", "gl_type": "NOSTRO", "currency_rule": "ANY"},
+      {"gl_account_code": "20202", "name": "Касса", "gl_type": "CASH", "currency_rule": "RUB_ONLY"},
+      {"gl_account_code": "70601", "name": "Доходы", "gl_type": "INCOME", "currency_rule": "ANY"},
+      {"gl_account_code": "70606", "name": "Расходы", "gl_type": "EXPENSE", "currency_rule": "ANY"},
+      {"gl_account_code": "47423", "name": "Начисления", "gl_type": "ACCRUAL", "currency_rule": "RUB_ONLY"}
+    ]
+  }
+}

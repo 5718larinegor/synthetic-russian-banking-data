@@ -1,0 +1,244 @@
+{
+  "account_daily_state": [
+    "account_id",
+    "date",
+    "opening",
+    "credits",
+    "debits",
+    "closing",
+    "min_day",
+    "max_day"
+  ],
+  "account_instruments": [
+    "account_instrument_id",
+    "account_id",
+    "instrument_id",
+    "valid_from",
+    "valid_to",
+    "event_seq",
+    "is_current",
+    "source"
+  ],
+  "account_opening_balances": [
+    "account_id",
+    "as_of_date",
+    "balance",
+    "source",
+    "generation_run_id"
+  ],
+  "accounting_doc_payments": [
+    "payment_id",
+    "doc_id",
+    "doc_role",
+    "amount"
+  ],
+  "accounting_docs": [
+    "doc_id",
+    "bank_id",
+    "doc_kind",
+    "doc_no",
+    "doc_date",
+    "currency_code",
+    "status",
+    "doc_basis",
+    "reversal_of_doc_id",
+    "batch_id",
+    "created_at"
+  ],
+  "accounts": [
+    "account_id",
+    "client_id",
+    "bank_id",
+    "account_kind",
+    "gl_account_id",
+    "currency_code",
+    "open_date",
+    "close_date",
+    "status",
+    "status_reason",
+    "status_date",
+    "overdraft_allowed",
+    "overdraft_limit",
+    "daily_turnover_limit"
+  ],
+  "banks": [
+    "bank_id",
+    "name",
+    "country"
+  ],
+  "calendar": [
+    "date",
+    "is_working",
+    "day_of_week",
+    "holiday_name"
+  ],
+  "chart_of_accounts": [
+    "gl_account_code",
+    "name",
+    "gl_type",
+    "currency_rule"
+  ],
+  "clients": [
+    "client_id",
+    "client_type",
+    "occupation_category",
+    "birth_or_reg_date",
+    "country",
+    "residence",
+    "relationship_started_at",
+    "kyc_level",
+    "kyc_updated_at",
+    "beneficial_owner_known",
+    "pep",
+    "sanctions_match",
+    "sanctions_match_date"
+  ],
+  "currencies": [
+    "currency_code",
+    "name",
+    "symbol",
+    "decimals"
+  ],
+  "external_counterparties": [
+    "ec_id",
+    "instrument_id",
+    "bank_id",
+    "country",
+    "first_seen_at",
+    "last_seen_at",
+    "tx_count",
+    "volume"
+  ],
+  "generation_run_chunks": [
+    "run_id",
+    "chunk_day",
+    "rows_written",
+    "checksum",
+    "status"
+  ],
+  "generation_runs": [
+    "run_id",
+    "seed",
+    "schema_version",
+    "bank_preset",
+    "scale_preset",
+    "period_start",
+    "period_end",
+    "params_json",
+    "checksum_input",
+    "checksum_output"
+  ],
+  "instruments": [
+    "instrument_id",
+    "kind",
+    "hash_value"
+  ],
+  "monthly_statements_summary": [
+    "account_id",
+    "month",
+    "credits",
+    "debits",
+    "closing_balance"
+  ],
+  "payment_lifecycle_events": [
+    "payment_id",
+    "seq",
+    "from_status",
+    "to_status",
+    "event_at",
+    "actor",
+    "reason"
+  ],
+  "payments": [
+    "payment_id",
+    "bank_id",
+    "idempotency_key",
+    "direction",
+    "sender_account_id",
+    "receiver_account_id",
+    "sender_ec_id",
+    "receiver_ec_id",
+    "receiver_instrument_id",
+    "amount",
+    "currency_code",
+    "receiver_amount",
+    "receiver_currency_code",
+    "fx_rate",
+    "tx_type",
+    "transfer_method",
+    "channel",
+    "payment_scenario",
+    "purpose_category",
+    "nds_flag",
+    "cash_in_source",
+    "vo_code",
+    "doc_no",
+    "created_at",
+    "posted_at",
+    "value_date",
+    "batch_id",
+    "related_payment_id",
+    "session_id",
+    "status"
+  ],
+  "postings": [
+    "posting_id",
+    "doc_id",
+    "line_no",
+    "account_id",
+    "dc",
+    "amount",
+    "currency_code",
+    "gl_account_code",
+    "value_date",
+    "posted_at",
+    "posting_kind",
+    "reversal_of_posting_id",
+    "linked_doc_id",
+    "bank_id"
+  ],
+  "requisite_registry": [
+    "registry_id",
+    "kind",
+    "hash_value",
+    "account_count",
+    "distinct_client_count",
+    "first_seen_at",
+    "last_seen_at"
+  ],
+  "sessions": [
+    "session_id",
+    "client_id",
+    "login_at"
+  ],
+  "statement_rows": [
+    "request_id",
+    "line_no",
+    "source_posting_id",
+    "posted_at",
+    "value_date",
+    "doc_no",
+    "doc_kind",
+    "debit",
+    "credit",
+    "balance_after",
+    "counterparty_instrument_hash",
+    "purpose_category",
+    "nds_flag"
+  ],
+  "statement_runs": [
+    "request_id",
+    "account_id",
+    "period_start",
+    "period_end",
+    "requested_by",
+    "requested_at",
+    "generated_at",
+    "row_count",
+    "checksum",
+    "format",
+    "status",
+    "opening_balance",
+    "closing_balance"
+  ]
+}

@@ -1,0 +1,6 @@
+# Python dependencies for generator, validation and tests.
+# Pinned where determinism matters (NumPy PCG64 per spec/07).
+numpy==2.2.6
+psycopg[binary]==3.2.9
+pandas==2.2.3
+pyarrow==21.0.0

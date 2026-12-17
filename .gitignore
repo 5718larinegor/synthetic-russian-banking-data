@@ -1,0 +1,42 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.eggs/
+
+# ---- Local PostgreSQL cluster (project-local data dir) ----
+.pgdata/
+pgdata/
+dbdata/
+*.pid
+
+# ---- Generated data and exports (release assets live outside git) ----
+exports/out/
+generator/_work/
+qa-reports/*/out/
+*.csv
+*.parquet
+*.dump
+*.sql.gz
+*.tar.gz
+
+# ---- Logs / temp ----
+*.log
+tmp/
+.tmp/
+
+# ---- OS ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+.env
+.env.*
+*.backup
+*.bak
+*.zip
+*.pem
+*.key
+*.pfx

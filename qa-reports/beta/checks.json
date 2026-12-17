@@ -1,0 +1,511 @@
+{
+  "db": "srb_beta_release",
+  "failures": 0,
+  "results": [
+    {
+      "id": "A1",
+      "title": "posted_at >= created_at (монотонность создания->проведения)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "A2",
+      "title": "event_at монотонно не убывает по seq (INV-LCE)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "A3",
+      "title": "возврат проведён НЕ раньше оригинала",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "A4",
+      "title": "value_date <= posted_at::date",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "A5",
+      "title": "posted_at в горизонте 2024-01-01..2025-12-31",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "A6",
+      "title": "created_at в горизонте",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "A7",
+      "title": "событие возврата и поручение совпадают по очереди и времени",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B1",
+      "title": "INTRABANK_TRANSFER: разные client_id (spec/03,06)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B2",
+      "title": "OWN_ACCOUNT_TRANSFER: один client, разные account",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B3",
+      "title": "зарплатный реестр имеет batch_id (spec/06)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B4",
+      "title": "FX: тройка receiver_amount/receiver_currency/fx_rate согласована и receiver_amount=round(amount*fx_rate,2)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B5",
+      "title": "не-FX: тройка FX полей NULL",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B6",
+      "title": "CASH_IN: cash_in_source обязателен",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B7",
+      "title": "матрица method/type/channel (spec/06)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B8",
+      "title": "ACQUIRING IN (не возврат): проведение T+1 (следующий рабочий день после created)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B9",
+      "title": "INTERNAL FOREIGN только конверсия (purpose FX)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "B10",
+      "title": "наличные: payment_scenario NULL (spec/06)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C1",
+      "title": "каждый когда-либо POSTED платёж имеет PAYMENT_AMOUNT junction (INV-2)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C2",
+      "title": "непроведённые платежи без документов/проводок (INV-2)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C3",
+      "title": "reversal 1:1: сумма/валюта/счёт/GL совпадают, dc противоположен (INV-2c)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C4",
+      "title": "сумма возвратов <= principal оригинала (INV-REFUND)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C5",
+      "title": "статус оригинала REFUNDED iff полный возврат, PARTIALLY_REFUNDED iff частичный",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C6",
+      "title": "ACQUIRING batch: gross=sum(ACQUIRING_SETTLEMENT), net+fee=gross (INV-ACQ)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C7",
+      "title": "клиринг GL40911 обнуляется (сумма Дт-Кт=0) (INV-ACQ)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C8",
+      "title": "TECHNICAL_DOCUMENT без junction (INV-2b)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C9",
+      "title": "posted_at::date == doc_date для проводок (INV-DEBEQ)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "C10",
+      "title": "fold-документ: сумма Дт == PAYMENT_AMOUNT+FEE junction",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D1",
+      "title": "daily continuity: opening = closing предыдущего дня с движением",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D2",
+      "title": "monthly credits/debits = сумма daily за месяц",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D3",
+      "title": "min_day<=opening,closing<=max_day",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D4",
+      "title": "проводки вне дат действия счёта (open/close) (INV-1d)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D5",
+      "title": "проводки по счетам BLOCKED/FROZEN (несовместимый статус) (INV-1d)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D6",
+      "title": "seed as_of_date = max(open_date, 2024-01-01)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "D7",
+      "title": "итоговый closing = seed + сумма всех клиентских проводок",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E1",
+      "title": "account_number: 20 цифр, префикс=GL-код",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E2",
+      "title": "INN длина по типу (10 UL / 12 FL/IP)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E3",
+      "title": "KPP только у UL",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E4",
+      "title": "IP/UL: дата регистрации <= начало обслуживания",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E5",
+      "title": "FL: совершеннолетие к началу обслуживания",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E6",
+      "title": "привязки: is_current iff valid_to NULL; интервалы пары не пересекаются (INV-INST)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E7",
+      "title": "is_current <=> valid_to IS NULL",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E8",
+      "title": "sanctions_match_date только при sanctions_match=true",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E9",
+      "title": "calendar: 731 день, day_of_week корректен",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "E10",
+      "title": "сессии связаны с платежами (login_at<=created_at) — spec/07 шаг 3",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "F1",
+      "title": "выписка: running balance непрерывен от opening (INV-7d)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "F2",
+      "title": "выписка: row_count == фактическое число строк",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "F3",
+      "title": "выписка: строки == клиентские проводки счёта за период (INV-7d)",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "F4",
+      "title": "выписка: line_no непрерывен 1..n",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G1",
+      "title": "Даты обслуживания",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G2",
+      "title": "Период выписки",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G3",
+      "title": "Нулевой лаг внутри банка",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G4",
+      "title": "Метод и дата зарплаты",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G5",
+      "title": "Время и единственность пакетов",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G6",
+      "title": "Факты внешних контрагентов",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G7",
+      "title": "Сессии, клиент и квота",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G8",
+      "title": "Дни и строки журнала",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G9",
+      "title": "Срок связи торговой точки",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G10",
+      "title": "События проведения",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G11",
+      "title": "Ежедневные ключи",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G13",
+      "title": "Зарплатный диапазон и стабильность сумм",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G14",
+      "title": "Переходы и причины",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G15",
+      "title": "Сверка выписки с источником",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G16",
+      "title": "Полнота и суммы выплат эквайринга",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G17",
+      "title": "Счёт и дата сессии",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G18",
+      "title": "Порядок дат реквизитов",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G19",
+      "title": "Порядок нескольких возвратов",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G20",
+      "title": "Остатки за месяц",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G21",
+      "title": "Хэши реквизитов",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "G12",
+      "title": "Активность счёта при создании",
+      "status": "PASS",
+      "violations": 0
+    },
+    {
+      "id": "V1",
+      "title": "payments",
+      "status": "PASS",
+      "value": 280000,
+      "target": 280000
+    },
+    {
+      "id": "V2",
+      "title": "payment_lifecycle_events",
+      "status": "PASS",
+      "value": 561732,
+      "target": 561732
+    },
+    {
+      "id": "V3",
+      "title": "clients",
+      "status": "PASS",
+      "value": 5000,
+      "target": 5000
+    },
+    {
+      "id": "V4",
+      "title": "accounts",
+      "status": "PASS",
+      "value": 11374,
+      "target": 11374
+    },
+    {
+      "id": "V5",
+      "title": "accounting_docs",
+      "status": "PASS",
+      "value": 340584,
+      "target": 340584
+    },
+    {
+      "id": "V6",
+      "title": "postings",
+      "status": "PASS",
+      "value": 753969,
+      "target": 753969
+    },
+    {
+      "id": "V7",
+      "title": "accounting_doc_payments",
+      "status": "PASS",
+      "value": 417426,
+      "target": 417426
+    },
+    {
+      "id": "V8",
+      "title": "sessions",
+      "status": "PASS",
+      "value": 212500,
+      "target": 212500
+    },
+    {
+      "id": "V9",
+      "title": "instruments",
+      "status": "PASS",
+      "value": 27250,
+      "target": 27250
+    },
+    {
+      "id": "V10",
+      "title": "account_instruments",
+      "status": "PASS",
+      "value": 40000,
+      "target": 40000
+    },
+    {
+      "id": "V11",
+      "title": "statement_runs",
+      "status": "PASS",
+      "value": 500,
+      "target": 500
+    },
+    {
+      "id": "V12",
+      "title": "calendar",
+      "status": "PASS",
+      "value": 731,
+      "target": 731
+    },
+    {
+      "id": "V13",
+      "title": "registry",
+      "status": "PASS",
+      "value": 27250,
+      "target": 27250
+    }
+  ]
+}

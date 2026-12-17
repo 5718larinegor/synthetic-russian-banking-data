@@ -1,0 +1,993 @@
+{
+  "schema": "2.1.2",
+  "profile": "full",
+  "seed": 42,
+  "params": {
+    "seed": 42,
+    "scale": 1.0,
+    "config": {
+      "rng": {
+        "note": "deterministic seed stream from master_seed + version + entity + chunk_day (+ profile/object key); no system now(), no Python hash(), no locale, no thread-order dependence",
+        "algorithm": "PCG64 (NumPy, pinned version)",
+        "default_seed": 42
+      },
+      "bank": {
+        "currencies": [
+          "643",
+          "840",
+          "978"
+        ],
+        "own_bank_id": 1,
+        "total_banks": 121,
+        "main_currency": "643",
+        "external_banks": 120
+      },
+      "title": "Synthetic Russian Banking Data - canonical generation parameters",
+      "period": {
+        "end": "2025-12-31",
+        "days": 731,
+        "note": "dates inclusive; technical assumption",
+        "start": "2024-01-01"
+      },
+      "status": "engineering baseline transcribing spec/07_generator_spec.md and spec/09_volumes.md; NOT market statistics",
+      "timing": {
+        "shift_rule": "previous working day if holiday/weekend",
+        "tax_rhythm": "model quarterly",
+        "pension_day": 3,
+        "salary_days": [
+          5,
+          20
+        ],
+        "swift_lag_working_days": [
+          1,
+          2
+        ],
+        "acquiring_settlement_lag": "T+1 working day",
+        "p2p_sbp_allowed_weekends": true,
+        "rekvizity_lag_working_days": [
+          0,
+          3
+        ]
+      },
+      "sessions": {
+        "note": "one session per selected user-channel payment by default; remaining sessions login-only; technical channels and incoming external without user session excluded",
+        "total": 8500000,
+        "linked_share_of_eligible": 0.7
+      },
+      "statements": {
+        "note": "500 deterministic requests; rows follow actual postings; plan estimate is not a hard volume",
+        "statement_runs": 500,
+        "max_period_months": 12,
+        "statement_rows_plan_estimate": 50000
+      },
+      "commissions": {
+        "note": "E = INT + OUT - R - 20130; fold and standalone are disjoint subsets; acquiring fee is separate and NOT counted again",
+        "fold_count": 2465636,
+        "fold_share": 0.35,
+        "eligible_pool_E": 7044675,
+        "standalone_count": 704467,
+        "standalone_share": 0.1,
+        "acquiring_fee_rate": 0.02
+      },
+      "currencies_fx": {
+        "main": "643",
+        "allowed": [
+          "840",
+          "978"
+        ],
+        "example_fx_rate": 90.0,
+        "receiver_amount_rule": "round(amount * fx_rate, 2)"
+      },
+      "scale_presets": {
+        "50k": {
+          "label": "50k",
+          "clients": 50000
+        },
+        "demo": {
+          "label": "5k demo",
+          "clients": 5000
+        },
+        "note": "demo/50k/500k+ are additional profiles, not a replacement for the full base",
+        "500k+": {
+          "label": "500k+",
+          "clients": 500000
+        },
+        "mixed": {
+          "label": "full",
+          "clients": 200000
+        }
+      },
+      "derived_counts": {
+        "docs_total": 13623387,
+        "formula_docs": "Q+X+standalone+B+R+F+T",
+        "junction_total": 16697121,
+        "postings_total": 30158844,
+        "formula_junction": "Q+X+fold+standalone+A+R+2*F",
+        "formula_postings": "2(Q+X)+fold+2*standalone+3*B+2*R+2*F+2*T",
+        "client_postings_baseline": 14424722
+      },
+      "params_version": "2.1.2",
+      "payment_totals": {
+        "P": 11200000,
+        "note": "exactly 11,200,000 payment rows including unexecuted and refund orders"
+      },
+      "technical_docs": {
+        "T_total": 1200000,
+        "gl_only_count": 72000,
+        "gl_only_share": 0.06
+      },
+      "model_time_zone": "Europe/Moscow",
+      "storage_estimate": {
+        "note": "spec 09 estimate, NOT a measurement; MiB=2^20, GiB=2^30",
+        "statement": "real storage/throughput/WAL/export measured on demo and full run",
+        "total_rows": 123190737,
+        "reserve_factor": [
+          2,
+          3
+        ],
+        "heap_indexes_gib": 53.44,
+        "throughput_arithmetic_only": "34.2 min at 60k rows/s (not wall-clock)"
+      },
+      "economic_profiles": {
+        "note": "synthetic assumptions, not market statistics; amounts in RUB",
+        "typical": {
+          "STUDENT": {
+            "range": [
+              100,
+              15000
+            ]
+          },
+          "IP_TRADE": {
+            "range": [
+              1000,
+              250000
+            ]
+          },
+          "UL_TRADE": {
+            "range": [
+              5000,
+              2000000
+            ]
+          },
+          "PENSIONER": {
+            "pension_range": [
+              300,
+              30000
+            ]
+          },
+          "UL_PAYROLL": {
+            "per_employee_range": [
+              20000,
+              200000
+            ]
+          },
+          "IP_SERVICES": {
+            "range": [
+              1000,
+              200000
+            ]
+          },
+          "UL_SERVICES": {
+            "range": [
+              5000,
+              1000000
+            ]
+          },
+          "INTENSIVE_P2P": {
+            "range": [
+              100,
+              50000
+            ]
+          },
+          "SELF_EMPLOYED": {
+            "range": [
+              500,
+              100000
+            ]
+          },
+          "UL_PRODUCTION": {
+            "range": [
+              10000,
+              5000000
+            ]
+          },
+          "WAGE_EMPLOYEE": {
+            "spend_range": [
+              200,
+              15000
+            ],
+            "salary_range": [
+              20000,
+              180000
+            ]
+          },
+          "GIFT_COLLECTION": {
+            "range": [
+              500,
+              2000
+            ]
+          },
+          "LARGE_RARE_EVENT": {
+            "range": [
+              100000,
+              2000000
+            ]
+          },
+          "MANY_COUNTERPARTIES_ORG": {
+            "range": [
+              1000,
+              2000000
+            ]
+          }
+        },
+        "seasonality": [
+          "december",
+          "july"
+        ],
+        "doc_no_gaps_share": [
+          0.03,
+          0.08
+        ],
+        "inactive_accounts_share_target": [
+          0.3,
+          0.4
+        ]
+      },
+      "reference_volumes": {
+        "note": "25k merchant instruments are inside instruments, not 25k new clients",
+        "banks": 121,
+        "calendar": 731,
+        "currencies": 3,
+        "instruments": 1090000,
+        "seed_balances": 455000,
+        "chart_of_accounts": 10,
+        "requisite_registry": 1090000,
+        "account_instruments": 1600000,
+        "merchant_instruments": 25000,
+        "external_counterparties": 600000
+      },
+      "client_composition": {
+        "full_counts": {
+          "FL": 184000,
+          "IP": 10000,
+          "UL": 6000
+        },
+        "accounts_full": {
+          "FL": 432900,
+          "IP": 14000,
+          "UL": 8100,
+          "total": 455000
+        },
+        "client_type_share": {
+          "FL": 0.92,
+          "IP": 0.05,
+          "UL": 0.03
+        },
+        "accounts_avg_per_client": {
+          "FL": 2.35,
+          "IP": 1.4,
+          "UL": 1.35
+        },
+        "every_client_min_accounts": 1
+      },
+      "direct_pool_D_quotas": {
+        "IN_D": 1774577,
+        "INT_D": 3105501,
+        "OUT_D": 3992786,
+        "CASH_OUT": 354914,
+        "SWIFT_OUT": 88728,
+        "OUT_budget": 443643,
+        "CASH_IN_rest": 354919,
+        "IN_p2p_rekvizity": 1419658,
+        "OUT_p2p_rekvizity": 1774572,
+        "OWN_single_currency": 1597115,
+        "INTRABANK_incl_salary": 1508386,
+        "OUT_POS_external_merchant": 1330929
+      },
+      "payment_trajectories": {
+        "note": "creation NEW is not an event row; R and F selected from eligible direct pool, no overlap with refund originals",
+        "reversal_R": 33482,
+        "events_total": 22469288,
+        "new_declined": 5600,
+        "S_ever_posted": 11183200,
+        "refund_single": 17894,
+        "refund_orders_F": 22366,
+        "suspended_final": 3360,
+        "refund_chains_two": 2236,
+        "primary_executed_Q": 11160834,
+        "suspended_declined": 7840,
+        "suspended_then_posted": 11200,
+        "unique_refund_originals": 20130
+      },
+      "occupation_category_share": {
+        "FL": {
+          "STUDENT": 0.1,
+          "PENSIONER": 0.18,
+          "INTENSIVE_P2P": 0.06,
+          "SELF_EMPLOYED": 0.1,
+          "WAGE_EMPLOYEE": 0.5,
+          "GIFT_COLLECTION": 0.02,
+          "LARGE_RARE_EVENT": 0.04
+        },
+        "IP": {
+          "IP_TRADE": 0.55,
+          "IP_SERVICES": 0.45
+        },
+        "UL": {
+          "UL_TRADE": 0.35,
+          "UL_PAYROLL": 0.1,
+          "UL_SERVICES": 0.3,
+          "UL_PRODUCTION": 0.2,
+          "MANY_COUNTERPARTIES_ORG": 0.05
+        }
+      },
+      "primary_payment_type_quotas": {
+        "note": "A = floor(Q*0.20), X = floor(Q*0.005), D = Q - A - X, B = ceil(A/5)",
+        "X_conversion": 55804,
+        "D_direct_pool": 8872864,
+        "fx_share_of_Q": 0.005,
+        "A_acquiring_in": 2232166,
+        "acquiring_batches_B": 446434,
+        "acquiring_group_size": 5,
+        "acquiring_share_of_Q": 0.2
+      }
+    },
+    "clients": 200000,
+    "accounts": 455000,
+    "algorithm": "0.2.0-beta.2",
+    "period_end": "2025-12-31",
+    "bank_preset": "mixed",
+    "period_start": "2024-01-01",
+    "scale_preset": "full",
+    "schema_version": "2.1.2"
+  },
+  "checksum_input": "d0e7baeb47921f3bed1b55822effb3ac2162021f7ee245d4759bb52eb4899d2b",
+  "checksum_output": "c63efa4883826721719048a0ab1f5e3f6bbacca01a995459475a0d9021cab9ad",
+  "tables": [
+    {
+      "table": "account_daily_state",
+      "key": [
+        "account_id",
+        "date"
+      ],
+      "rows": 12802562,
+      "columns": {
+        "account_id": "int64",
+        "date": "date32[day]",
+        "opening": "decimal128(18, 2)",
+        "credits": "decimal128(18, 2)",
+        "debits": "decimal128(18, 2)",
+        "closing": "decimal128(18, 2)",
+        "min_day": "decimal128(18, 2)",
+        "max_day": "decimal128(18, 2)"
+      },
+      "files": {
+        "csv": {
+          "file": "account_daily_state.csv",
+          "sha256": "9fe8f3da857f3541eda6aa50c2e8a421e423d011f5da3f5fa39ffcfda4df7f67"
+        },
+        "parquet": {
+          "file": "account_daily_state.parquet",
+          "sha256": "ce1fdcfb4ed92c9225f2b53e707c6f91db7ac28255c18cabc82260fe1b0108cf"
+        }
+      }
+    },
+    {
+      "table": "account_instruments",
+      "key": [
+        "account_instrument_id"
+      ],
+      "rows": 1600000,
+      "columns": {
+        "account_instrument_id": "int64",
+        "account_id": "int64",
+        "instrument_id": "int64",
+        "valid_from": "timestamp[us]",
+        "valid_to": "timestamp[us]",
+        "event_seq": "int32",
+        "is_current": "bool",
+        "source": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "account_instruments.csv",
+          "sha256": "59080116e05fd9d0afdd5b8e6f84569a8d9713b710476e77ecc979bfd5c48207"
+        },
+        "parquet": {
+          "file": "account_instruments.parquet",
+          "sha256": "7ca49cacdbbf6bdb78ff9e3cd07ca431f7f2159a7feede0ef34cbb57566bfe48"
+        }
+      }
+    },
+    {
+      "table": "account_opening_balances",
+      "key": [
+        "account_id"
+      ],
+      "rows": 455000,
+      "columns": {
+        "account_id": "int64",
+        "as_of_date": "date32[day]",
+        "balance": "decimal128(18, 2)",
+        "source": "string",
+        "generation_run_id": "int64"
+      },
+      "files": {
+        "csv": {
+          "file": "account_opening_balances.csv",
+          "sha256": "aed6f58275fca44a9ee842b80c47a29631e44bcdcfbe4be9772c009661c7bfee"
+        },
+        "parquet": {
+          "file": "account_opening_balances.parquet",
+          "sha256": "1e0cd9b8569574cc062972f881ab4766f40b0d26d929ee258fee9f3e5049b83a"
+        }
+      }
+    },
+    {
+      "table": "accounting_doc_payments",
+      "key": [
+        "payment_id",
+        "doc_id",
+        "doc_role"
+      ],
+      "rows": 16697121,
+      "columns": {
+        "payment_id": "int64",
+        "doc_id": "int64",
+        "doc_role": "string",
+        "amount": "decimal128(18, 2)"
+      },
+      "files": {
+        "csv": {
+          "file": "accounting_doc_payments.csv",
+          "sha256": "4ae7d8b23c4c678a010a0327653b3dd35ca3f581a14fb7410f6d582fe8330736"
+        },
+        "parquet": {
+          "file": "accounting_doc_payments.parquet",
+          "sha256": "8771be202cf736ceafcaa7a49c5755898153c6ff6434b7421ec6d9de76225778"
+        }
+      }
+    },
+    {
+      "table": "accounting_docs",
+      "key": [
+        "doc_id"
+      ],
+      "rows": 13623387,
+      "columns": {
+        "doc_id": "int64",
+        "bank_id": "int64",
+        "doc_kind": "string",
+        "doc_no": "string",
+        "doc_date": "date32[day]",
+        "currency_code": "string",
+        "status": "string",
+        "doc_basis": "string",
+        "reversal_of_doc_id": "int64",
+        "batch_id": "int64",
+        "created_at": "timestamp[us]"
+      },
+      "files": {
+        "csv": {
+          "file": "accounting_docs.csv",
+          "sha256": "1131007b681c023d1a641045ffe1effa717764d98f777dae829e0f15bc5ad7d0"
+        },
+        "parquet": {
+          "file": "accounting_docs.parquet",
+          "sha256": "c316d21876d0ecfe6c487ebbd12c71e973f6b4cf0878a4b07c2bdb24eac07644"
+        }
+      }
+    },
+    {
+      "table": "accounts",
+      "key": [
+        "account_id"
+      ],
+      "rows": 455000,
+      "columns": {
+        "account_id": "int64",
+        "client_id": "int64",
+        "bank_id": "int64",
+        "account_kind": "string",
+        "gl_account_id": "string",
+        "currency_code": "string",
+        "open_date": "date32[day]",
+        "close_date": "date32[day]",
+        "status": "string",
+        "status_reason": "string",
+        "status_date": "date32[day]",
+        "overdraft_allowed": "bool",
+        "overdraft_limit": "decimal128(18, 2)",
+        "daily_turnover_limit": "decimal128(18, 2)"
+      },
+      "files": {
+        "csv": {
+          "file": "accounts.csv",
+          "sha256": "3e7b4255fe2c325bafdf7e691c5197362afbfab59387c64cc71908b95ea1d797"
+        },
+        "parquet": {
+          "file": "accounts.parquet",
+          "sha256": "62f7a966e232997cbda8f80b86f4a145c002eb27e13930357d298b3946c18a0c"
+        }
+      }
+    },
+    {
+      "table": "banks",
+      "key": [
+        "bank_id"
+      ],
+      "rows": 121,
+      "columns": {
+        "bank_id": "int64",
+        "name": "string",
+        "country": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "banks.csv",
+          "sha256": "c1be38eff0c03c6a4ec4c49547ef6d7729106f47a375ba6247a55cc46aa70ddc"
+        },
+        "parquet": {
+          "file": "banks.parquet",
+          "sha256": "e94e278b0d74d2b06ad8bbd5e400f2d3b8a177c924858cf3e65ce43c675b950f"
+        }
+      }
+    },
+    {
+      "table": "calendar",
+      "key": [
+        "date"
+      ],
+      "rows": 731,
+      "columns": {
+        "date": "date32[day]",
+        "is_working": "bool",
+        "day_of_week": "int16",
+        "holiday_name": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "calendar.csv",
+          "sha256": "7d5569fabe2b8060afb1a81d77ca3fb6c20e6651505edf1114658bd8cfa40724"
+        },
+        "parquet": {
+          "file": "calendar.parquet",
+          "sha256": "aac3c2a490fdd98450ca4a940e768b77c3476fc0ac8aaf2a1f1643f4588f1520"
+        }
+      }
+    },
+    {
+      "table": "chart_of_accounts",
+      "key": [
+        "gl_account_code"
+      ],
+      "rows": 10,
+      "columns": {
+        "gl_account_code": "string",
+        "name": "string",
+        "gl_type": "string",
+        "currency_rule": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "chart_of_accounts.csv",
+          "sha256": "7b41a861943e6221b61ad0b5cf08e52b28cbf94d4b50ec49dba3ead903fd0c5e"
+        },
+        "parquet": {
+          "file": "chart_of_accounts.parquet",
+          "sha256": "ba0045cfbdf65dbfa9e210c48011d5a6ea2232242d869726f8630db43060ce1b"
+        }
+      }
+    },
+    {
+      "table": "clients",
+      "key": [
+        "client_id"
+      ],
+      "rows": 200000,
+      "columns": {
+        "client_id": "int64",
+        "client_type": "string",
+        "occupation_category": "string",
+        "birth_or_reg_date": "date32[day]",
+        "country": "string",
+        "residence": "bool",
+        "relationship_started_at": "date32[day]",
+        "kyc_level": "string",
+        "kyc_updated_at": "date32[day]",
+        "beneficial_owner_known": "string",
+        "pep": "bool",
+        "sanctions_match": "bool",
+        "sanctions_match_date": "date32[day]"
+      },
+      "files": {
+        "csv": {
+          "file": "clients.csv",
+          "sha256": "d86b2e6a37237c05bd61656d8b80e5af2db4cb65d09d87dd4f1fc32e12bc8c38"
+        },
+        "parquet": {
+          "file": "clients.parquet",
+          "sha256": "ba66cd47f714b04e2586632132d3c803c9b931472f2b5488cedaeb56ac66fe65"
+        }
+      }
+    },
+    {
+      "table": "currencies",
+      "key": [
+        "currency_code"
+      ],
+      "rows": 3,
+      "columns": {
+        "currency_code": "string",
+        "name": "string",
+        "symbol": "string",
+        "decimals": "int16"
+      },
+      "files": {
+        "csv": {
+          "file": "currencies.csv",
+          "sha256": "08f6724f2cdee6d77f00d8343d1244cdf8087228a7c914b4e71be64069ef717b"
+        },
+        "parquet": {
+          "file": "currencies.parquet",
+          "sha256": "897eec0683bad8aa00a95c3887e9ec877d63793cf8eb92fa4bef0f7738b31e36"
+        }
+      }
+    },
+    {
+      "table": "external_counterparties",
+      "key": [
+        "ec_id"
+      ],
+      "rows": 600000,
+      "columns": {
+        "ec_id": "int64",
+        "instrument_id": "int64",
+        "bank_id": "int64",
+        "country": "string",
+        "first_seen_at": "timestamp[us]",
+        "last_seen_at": "timestamp[us]",
+        "tx_count": "int64",
+        "volume": "decimal128(18, 2)"
+      },
+      "files": {
+        "csv": {
+          "file": "external_counterparties.csv",
+          "sha256": "e03f2cbb87c0bcb8049b24cbc149de79b7b9af43c578494f960b8be30ad36756"
+        },
+        "parquet": {
+          "file": "external_counterparties.parquet",
+          "sha256": "5e499a85bec0f02d42b1a05fa032ac0a54e6096ba63fd07cc94cb450d245bf7e"
+        }
+      }
+    },
+    {
+      "table": "generation_run_chunks",
+      "key": [
+        "run_id",
+        "chunk_day"
+      ],
+      "rows": 731,
+      "columns": {
+        "run_id": "int64",
+        "chunk_day": "date32[day]",
+        "rows_written": "int64",
+        "checksum": "string",
+        "status": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "generation_run_chunks.csv",
+          "sha256": "0a106a5eba41cda69174254455fa36a3d8db12f4dfd18fd4b1a16bb581d6012d"
+        },
+        "parquet": {
+          "file": "generation_run_chunks.parquet",
+          "sha256": "0ec50b50912812716232f212f42693526a69f5d8ec51ea225f014b2e8deb5216"
+        }
+      }
+    },
+    {
+      "table": "generation_runs",
+      "key": [
+        "run_id"
+      ],
+      "rows": 1,
+      "columns": {
+        "run_id": "int64",
+        "seed": "int64",
+        "schema_version": "string",
+        "bank_preset": "string",
+        "scale_preset": "string",
+        "period_start": "date32[day]",
+        "period_end": "date32[day]",
+        "params_json": "string",
+        "checksum_input": "string",
+        "checksum_output": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "generation_runs.csv",
+          "sha256": "7b72551afe2b697a0f74f5f7e53d61cd26b4a1e361f75cbb7d10ce615e6aa0b6"
+        },
+        "parquet": {
+          "file": "generation_runs.parquet",
+          "sha256": "700d1c92125fd90948794d2ab025f6eed32af6622aa1a73f21a3e2fb1fc0d2fd"
+        }
+      }
+    },
+    {
+      "table": "instruments",
+      "key": [
+        "instrument_id"
+      ],
+      "rows": 1090000,
+      "columns": {
+        "instrument_id": "int64",
+        "kind": "string",
+        "hash_value": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "instruments.csv",
+          "sha256": "4cf4812c56631074392684161ad024dea95c49cd0c4dbbe542b08b335afdaa27"
+        },
+        "parquet": {
+          "file": "instruments.parquet",
+          "sha256": "3cf091cbd2187f1cce142ee3f949c030476a0930c9e836bc453335d02475e487"
+        }
+      }
+    },
+    {
+      "table": "monthly_statements_summary",
+      "key": [
+        "account_id",
+        "month"
+      ],
+      "rows": 4827299,
+      "columns": {
+        "account_id": "int64",
+        "month": "date32[day]",
+        "credits": "decimal128(18, 2)",
+        "debits": "decimal128(18, 2)",
+        "closing_balance": "decimal128(18, 2)"
+      },
+      "files": {
+        "csv": {
+          "file": "monthly_statements_summary.csv",
+          "sha256": "fb8e2c4edee247ff5e2f2c380a2812fd3cf756f97909b5dbf1e6bac3fa5f8ae9"
+        },
+        "parquet": {
+          "file": "monthly_statements_summary.parquet",
+          "sha256": "59b83758c2a4b2f477a89bac075483c0e9109b58a6cc27045217e002c5547fe6"
+        }
+      }
+    },
+    {
+      "table": "payment_lifecycle_events",
+      "key": [
+        "payment_id",
+        "seq"
+      ],
+      "rows": 22469288,
+      "columns": {
+        "payment_id": "int64",
+        "seq": "int32",
+        "from_status": "string",
+        "to_status": "string",
+        "event_at": "timestamp[us]",
+        "actor": "string",
+        "reason": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "payment_lifecycle_events.csv",
+          "sha256": "08f1a9fe8b4dc5203d7b3456da27f406efae05d33f31f43865fb61ea61d020b1"
+        },
+        "parquet": {
+          "file": "payment_lifecycle_events.parquet",
+          "sha256": "91733c7c61c02c5d1239e1e968b3228dc0c44969965f4ca3ebf330bb0ee5636e"
+        }
+      }
+    },
+    {
+      "table": "payments",
+      "key": [
+        "payment_id"
+      ],
+      "rows": 11200000,
+      "columns": {
+        "payment_id": "int64",
+        "bank_id": "int64",
+        "idempotency_key": "string",
+        "direction": "string",
+        "sender_account_id": "int64",
+        "receiver_account_id": "int64",
+        "sender_ec_id": "int64",
+        "receiver_ec_id": "int64",
+        "receiver_instrument_id": "int64",
+        "amount": "decimal128(18, 2)",
+        "currency_code": "string",
+        "receiver_amount": "decimal128(18, 2)",
+        "receiver_currency_code": "string",
+        "fx_rate": "decimal128(18, 8)",
+        "tx_type": "string",
+        "transfer_method": "string",
+        "channel": "string",
+        "payment_scenario": "string",
+        "purpose_category": "string",
+        "nds_flag": "bool",
+        "cash_in_source": "string",
+        "vo_code": "string",
+        "doc_no": "string",
+        "created_at": "timestamp[us]",
+        "posted_at": "timestamp[us]",
+        "value_date": "date32[day]",
+        "batch_id": "int64",
+        "related_payment_id": "int64",
+        "session_id": "int64",
+        "status": "string"
+      },
+      "files": {
+        "csv": {
+          "file": "payments.csv",
+          "sha256": "b817cb7829adfa84daa620e86322b65b11fcf327eae05606e1bcb443002e9892"
+        },
+        "parquet": {
+          "file": "payments.parquet",
+          "sha256": "435d8e623c42c69bb6a700d46163aa4307df38a8f863384cb1cdc1a3d4e4cf0a"
+        }
+      }
+    },
+    {
+      "table": "postings",
+      "key": [
+        "posting_id"
+      ],
+      "rows": 30158844,
+      "columns": {
+        "posting_id": "int64",
+        "doc_id": "int64",
+        "line_no": "int32",
+        "account_id": "int64",
+        "dc": "string",
+        "amount": "decimal128(18, 2)",
+        "currency_code": "string",
+        "gl_account_code": "string",
+        "value_date": "date32[day]",
+        "posted_at": "timestamp[us]",
+        "posting_kind": "string",
+        "reversal_of_posting_id": "int64",
+        "linked_doc_id": "int64",
+        "bank_id": "int64"
+      },
+      "files": {
+        "csv": {
+          "file": "postings.csv",
+          "sha256": "e3e156520711dc113ff961cd93464a94128c2f0078396a825fe057aa0e7ad845"
+        },
+        "parquet": {
+          "file": "postings.parquet",
+          "sha256": "bda5b275f573688267541798da2feba699d83fc45aee27765768c7de3315a31f"
+        }
+      }
+    },
+    {
+      "table": "requisite_registry",
+      "key": [
+        "registry_id"
+      ],
+      "rows": 1090000,
+      "columns": {
+        "registry_id": "int64",
+        "kind": "string",
+        "hash_value": "string",
+        "account_count": "int64",
+        "distinct_client_count": "int64",
+        "first_seen_at": "timestamp[us]",
+        "last_seen_at": "timestamp[us]"
+      },
+      "files": {
+        "csv": {
+          "file": "requisite_registry.csv",
+          "sha256": "80e48443de40bc008fb970cfcda9a99fa6997e103b0a91adcaacfa78db3cbcfd"
+        },
+        "parquet": {
+          "file": "requisite_registry.parquet",
+          "sha256": "b5d9d888c366a7698e203aaa47fab7361dc01d36367c25edca4d9176c66c4e2b"
+        }
+      }
+    },
+    {
+      "table": "sessions",
+      "key": [
+        "session_id"
+      ],
+      "rows": 8500000,
+      "columns": {
+        "session_id": "int64",
+        "client_id": "int64",
+        "login_at": "timestamp[us]"
+      },
+      "files": {
+        "csv": {
+          "file": "sessions.csv",
+          "sha256": "b4731bbb04edcb6423479cb1c87a949f85869d4a62cf7f86c13fc9c3acf45315"
+        },
+        "parquet": {
+          "file": "sessions.parquet",
+          "sha256": "cc1e6fec2a1967d60dfb30c1be3fd4e0c2d4381ca036435b169422b262fd511c"
+        }
+      }
+    },
+    {
+      "table": "statement_rows",
+      "key": [
+        "request_id",
+        "line_no"
+      ],
+      "rows": 6309,
+      "columns": {
+        "request_id": "int64",
+        "line_no": "int32",
+        "source_posting_id": "int64",
+        "posted_at": "timestamp[us]",
+        "value_date": "date32[day]",
+        "doc_no": "string",
+        "doc_kind": "string",
+        "debit": "decimal128(18, 2)",
+        "credit": "decimal128(18, 2)",
+        "balance_after": "decimal128(18, 2)",
+        "counterparty_instrument_hash": "string",
+        "purpose_category": "string",
+        "nds_flag": "bool"
+      },
+      "files": {
+        "csv": {
+          "file": "statement_rows.csv",
+          "sha256": "f30303a8b8a98a972e3191a4a9f6ea2578a5ff724c0ed9a13bd346d8ae074dc5"
+        },
+        "parquet": {
+          "file": "statement_rows.parquet",
+          "sha256": "76238bb027cb4812e15b0ae6dac4371bf98381023dfc740854074b7914e5431f"
+        }
+      }
+    },
+    {
+      "table": "statement_runs",
+      "key": [
+        "request_id"
+      ],
+      "rows": 500,
+      "columns": {
+        "request_id": "int64",
+        "account_id": "int64",
+        "period_start": "date32[day]",
+        "period_end": "date32[day]",
+        "requested_by": "string",
+        "requested_at": "timestamp[us]",
+        "generated_at": "timestamp[us]",
+        "row_count": "int64",
+        "checksum": "string",
+        "format": "string",
+        "status": "string",
+        "opening_balance": "decimal128(18, 2)",
+        "closing_balance": "decimal128(18, 2)"
+      },
+      "files": {
+        "csv": {
+          "file": "statement_runs.csv",
+          "sha256": "8fd753aa560aa135b7fdf0fafabbb8460e20a38e3ee3e6db8f5a4d7df837da10"
+        },
+        "parquet": {
+          "file": "statement_runs.parquet",
+          "sha256": "805880d9533d2603d33d68fa654ada4b55922ee47998b6984873c9186398e817"
+        }
+      }
+    }
+  ],
+  "total_rows": 125776907,
+  "pyarrow": "21.0.0",
+  "model_timezone": "Europe/Moscow",
+  "csv_null": "unquoted empty field",
+  "note": "Synthetic data. Internal keys and hashes are not proof of anonymity. Review before sharing."
+}
